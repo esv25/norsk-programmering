@@ -13,32 +13,76 @@ class Tokenizer{
     "sann", TokenType.SANN,
     "usann", TokenType.USANN
     );
+    String kilde;
     
 
     
     void les (String tekst){
-        for (int i = 0; i < tekst.length(); i++){
-            char tegn = tekst.charAt(i);
+        kilde = tekst;
+        while (posisjon < tekst.length()){
+            char tegn = characterAt(posisjon);
+            if (tegn == '\n'){
+                linjeteller++;
+                posisjon++;
+            }
+            else if (Character.isWhitespace(tegn)) {
+                posisjon++;
+            } 
+            else if (Character.isLetter(tegn)){
+                String ord = "";
+                int start = posisjon;
+                while (Character.isLetterOrDigit(tegn)){
+                    ord += tegn;
+                    posisjon += 1;
+                    tegn = characterAt(posisjon);
+                }
+                ord = ord.toLowerCase();
+                String innhold = ord.substring(start + 1, posisjon);
+                TokenType type = nokkelord.getOrDefault(ord, TokenType.NAVN);
+                tokens.add(new Token(type, ord, innhold, linjeteller));
+            }
+            else if (Character.isDigit(tegn)){
+                String tall = "";
+                while (Character.isDigit(tegn)){
+                    tall += tegn;
+                    posisjon++;
+                    tegn = characterAt(posisjon);
+                }
+                tokens.add(new Token(TokenType.TALL, tall, Double.parseDouble(tall), linjeteller));
+            }
+            else{
+                tokens.add(lagToken(tegn));
+                posisjon++;
+            }
             
-            tokens.add(lagToken(tegn))
+                
         }
+        tokens.add(new Token(TokenType.SLUTT, "", null, linjeteller));
     }
 
+    
+    char characterAt(int pos) {
+        if (pos >= kilde.length()) return '\0';
+            return kilde.charAt(pos);
+    }
     Token lagToken(char tegn){
         return switch(tegn){
             case '+' -> new Token(TokenType.PLUSS, String.valueOf(tegn), null, linjeteller);
             case '(' -> new Token(TokenType.V_PARENTES, String.valueOf(tegn), null, linjeteller);
             case ')' -> new Token(TokenType.H_PARENTES, String.valueOf(tegn), null, linjeteller);
             case '{' -> new Token(TokenType.V_KROLL, String.valueOf(tegn), null, linjeteller);
-            case '}' -> new Token(TokenType.H_KROLL, String.valueOf(tegn), null, linjeteller);
-            case "" -> new Token(TokenType.HVIS, tegn, null, linjeteller);
-            
+            case '}' -> new Token(TokenType.H_KROLL, String.valueOf(tegn), null, linjeteller);            
             default -> throw new RuntimeException("Ukjent tegn: " + tegn);
         };
     }
     public static void main(String[] args){
         Tokenizer t = new Tokenizer();
         t.les("(+)");
+
+        for (Token tok : t.tokens) {
+            System.out.println(tok);
+        }
     }
+    
 }
 
