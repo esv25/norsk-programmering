@@ -37,9 +37,8 @@ class Tokenizer{
                     tegn = characterAt(posisjon);
                 }
                 ord = ord.toLowerCase();
-                String innhold = ord.substring(start + 1, posisjon);
                 TokenType type = nokkelord.getOrDefault(ord, TokenType.NAVN);
-                tokens.add(new Token(type, ord, innhold, linjeteller));
+                tokens.add(new Token(type, ord, null, linjeteller));
             }
             else if (Character.isDigit(tegn)){
                 String tall = "";
@@ -77,7 +76,7 @@ class Tokenizer{
     }
     public static void main(String[] args){
         Tokenizer t = new Tokenizer();
-        t.les("(+)");
+        t.les("hvis (x) { gi(42) }");
 
         for (Token tok : t.tokens) {
             System.out.println(tok);
