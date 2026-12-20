@@ -1,0 +1,6 @@
+tall = 0
+
+når tall < 10{
+    gi(tall)
+    tall++
+}

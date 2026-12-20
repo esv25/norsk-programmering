@@ -13,7 +13,7 @@ Eksempler:
 ```
 tall = 0
 
-mens tall < 10{
+når tall < 10{
     gi(tall)
     tall++
 }
